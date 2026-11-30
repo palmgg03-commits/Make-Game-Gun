@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine.UI;
 
 public class LevelObjectiveManager : MonoBehaviour
 {
@@ -17,7 +17,9 @@ public class LevelObjectiveManager : MonoBehaviour
 
     [Header("UI Reference")]
     [SerializeField] private TMP_Text objectiveText;
-    [SerializeField] private List<Toggle> itemCheckboxes = new List<Toggle>(); // ลาก Toggle ทั้งหมดมาใส่ที่นี่
+    [SerializeField] private List<Toggle> itemCheckboxes = new List<Toggle>();
+
+    private HashSet<int> checkedIndices = new HashSet<int>();
 
     void Awake()
     {
@@ -38,7 +40,8 @@ public class LevelObjectiveManager : MonoBehaviour
             exitZoneOrClearUI.SetActive(false);
         }
 
-        // รีเซ็ตกล่องติ๊กถูกทั้งหมดให้ว่างตอนเริ่มเกม
+        checkedIndices.Clear();
+
         foreach (Toggle checkbox in itemCheckboxes)
         {
             if (checkbox != null)
@@ -50,10 +53,23 @@ public class LevelObjectiveManager : MonoBehaviour
         UpdateObjectiveUI();
     }
 
-    public void CollectItem(int amount = 1)
+    public void CollectItem(int targetCheckboxIndex, int amount = 1)
     {
         collectedItems += amount;
         collectedItems = Mathf.Clamp(collectedItems, 0, requiredItems);
+
+        if (targetCheckboxIndex >= 0 && targetCheckboxIndex < itemCheckboxes.Count)
+        {
+            checkedIndices.Add(targetCheckboxIndex);
+            if (itemCheckboxes[targetCheckboxIndex] != null)
+            {
+                itemCheckboxes[targetCheckboxIndex].isOn = true;
+            }
+        }
+        else if (targetCheckboxIndex >= 0)
+        {
+            Debug.LogWarning($"Checkbox Index {targetCheckboxIndex} เกินจำนวน Item Checkboxes ที่มีในลิสต์!");
+        }
 
         UpdateObjectiveUI();
 
@@ -70,12 +86,11 @@ public class LevelObjectiveManager : MonoBehaviour
             objectiveText.text = $"Items: {collectedItems} / {requiredItems}";
         }
 
-        // สั่งติ๊กถูกในกล่องตามจำนวนของที่เก็บได้แล้ว
         for (int i = 0; i < itemCheckboxes.Count; i++)
         {
             if (itemCheckboxes[i] != null)
             {
-                itemCheckboxes[i].isOn = (i < collectedItems);
+                itemCheckboxes[i].isOn = checkedIndices.Contains(i);
             }
         }
     }

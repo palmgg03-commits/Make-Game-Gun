@@ -1,13 +1,16 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Collider))]
+[RequireComponent(typeof(BoxCollider))]
 public class CollectibleItem : MonoBehaviour
 {
     [SerializeField] private int itemValue = 1;
 
+    [Header("Checkbox Target")]
+    [Tooltip("ลำดับของ Toggle ในลิสต์ (เริ่มนับจาก 0 เช่น ช่องที่ 2 ให้ใส่ 1)")]
+    [SerializeField] private int checkboxIndex = 0;
+
     void Reset()
     {
-        // ตั้งค่า Collider เป็น Trigger อัตโนมัติตอนสร้างคอมโพเนนต์
         Collider col = GetComponent<Collider>();
         col.isTrigger = true;
     }
@@ -18,10 +21,9 @@ public class CollectibleItem : MonoBehaviour
         {
             if (LevelObjectiveManager.Instance != null)
             {
-                LevelObjectiveManager.Instance.CollectItem(itemValue);
+                LevelObjectiveManager.Instance.CollectItem(checkboxIndex, itemValue);
             }
 
-            // ทำลายไอเทมชิ้นนี้เมื่อเก็บแล้ว
             Destroy(gameObject);
         }
     }
