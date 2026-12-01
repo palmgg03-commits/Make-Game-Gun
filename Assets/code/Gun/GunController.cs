@@ -99,13 +99,11 @@
 
 
 
-
-
-
 using System.Collections;
-using TMPro; // นำเข้า TextMeshPro
+using TMPro;
 using UnityEngine;
 
+[RequireComponent(typeof(LineRenderer))]
 public class GunController : MonoBehaviour
 {
     [Header("Gun Settings")]
@@ -114,17 +112,58 @@ public class GunController : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float fireRate = 0.2f;
-    [SerializeField] private int maxMagCapacity = 30;     // ความจุสูงสุดในแม็ก
-    [SerializeField] private int currentAmmo = 30;        // กระสุนปัจจุบันในแม็ก
-    [SerializeField] private int totalReserveAmmo = 90;   // กระสุนสำรองจำกัด
+    [SerializeField] private float maxBulletRange = 5f;    // ยิงไกลสุด 5f
+    [SerializeField] private int maxMagCapacity = 30;
+    [SerializeField] private int currentAmmo = 30;
+    [SerializeField] private int totalReserveAmmo = 90;
     [SerializeField] private float reloadTime = 1.5f;
 
+    [Header("Laser Sight Settings")]
+    [SerializeField] private bool enableLaser = true;
+    [SerializeField] private float laserMaxDistance = 5f;    // ให้ตรงกับระยะยิง 5f ได้เลย (ปรับได้)
+    [SerializeField] private float laserWidth = 0.02f;       // ความหนาเลเซอร์ (เล็กลงกว่าเดิม)
+    [SerializeField] private LayerMask laserHitLayers = ~0;
+    [SerializeField] private bool hideLaserWhileReloading = false;
+
     [Header("UI Reference")]
-    [SerializeField] private TextMeshProUGUI ammoText;   // ลาก AmmoTextUI มาใส่ที่นี่
+    [SerializeField] private TextMeshProUGUI ammoText;
 
     private AudioSource audioSource;
+    private LineRenderer lineRenderer;
     private float nextFireTime = 0f;
     private bool isReloading = false;
+
+    void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource != null)
+        {
+            audioSource.playOnAwake = false;
+        }
+
+        lineRenderer = GetComponent<LineRenderer>();
+        lineRenderer.positionCount = 2;
+        lineRenderer.useWorldSpace = true;
+        ApplyLaserWidth();
+    }
+
+    void OnValidate()
+    {
+        if (lineRenderer == null)
+        {
+            lineRenderer = GetComponent<LineRenderer>();
+        }
+        if (lineRenderer != null)
+        {
+            ApplyLaserWidth();
+        }
+    }
+
+    private void ApplyLaserWidth()
+    {
+        lineRenderer.startWidth = laserWidth;
+        lineRenderer.endWidth = laserWidth;
+    }
 
     void Start()
     {
@@ -134,17 +173,10 @@ public class GunController : MonoBehaviour
         UpdateAmmoUI();
     }
 
-    void Awake()
-    {
-        audioSource = GetComponent<AudioSource>();
-        audioSource.playOnAwake = false;
-    }
-
     void Update()
     {
         if (isReloading) return;
 
-        // กด R รีโหลด
         if ((Input.GetKeyDown(KeyCode.R) && currentAmmo < maxMagCapacity && totalReserveAmmo > 0) ||
             (currentAmmo <= 0 && totalReserveAmmo > 0))
         {
@@ -152,7 +184,6 @@ public class GunController : MonoBehaviour
             return;
         }
 
-        // คลิกซ้ายยิง
         if (Input.GetButtonDown("Fire1") && Time.time >= nextFireTime)
         {
             if (currentAmmo > 0)
@@ -163,10 +194,39 @@ public class GunController : MonoBehaviour
         }
     }
 
+    void LateUpdate()
+    {
+        UpdateLaserSight();
+    }
+
+    private void UpdateLaserSight()
+    {
+        if (lineRenderer == null) return;
+
+        bool shouldShow = enableLaser && firePoint != null && !(hideLaserWhileReloading && isReloading);
+        lineRenderer.enabled = shouldShow;
+
+        if (!shouldShow) return;
+
+        ApplyLaserWidth();
+
+        Vector3 startPos = firePoint.position;
+        Vector3 direction = firePoint.forward;
+        Vector3 endPos = startPos + direction * laserMaxDistance;
+
+        if (Physics.Raycast(startPos, direction, out RaycastHit hit, laserMaxDistance, laserHitLayers, QueryTriggerInteraction.Ignore))
+        {
+            endPos = hit.point;
+        }
+
+        lineRenderer.SetPosition(0, startPos);
+        lineRenderer.SetPosition(1, endPos);
+    }
+
     private void Shoot()
     {
         currentAmmo--;
-        UpdateAmmoUI(); // อัปเดตตัวเลขทันทีที่ยิง
+        UpdateAmmoUI();
 
         if (audioSource != null && gunSound != null)
         {
@@ -175,7 +235,14 @@ public class GunController : MonoBehaviour
 
         if (bulletPrefab != null && firePoint != null)
         {
-            Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+            GameObject bulletObj = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+
+            // ส่งค่าระยะยิงสูงสุด (5f) ไปให้สคริปต์กระสุนถ้ามี
+            Bullet bullet = bulletObj.GetComponent<Bullet>();
+            if (bullet != null)
+            {
+                bullet.SetMaxRange(maxBulletRange);
+            }
         }
     }
 
@@ -204,18 +271,16 @@ public class GunController : MonoBehaviour
         }
 
         isReloading = false;
-        UpdateAmmoUI(); // อัปเดตตัวเลขหลังรีโหลดเสร็จ
+        UpdateAmmoUI();
     }
 
-    // เพิ่มกระสุนสำรองจากการเก็บ AmmoPickup
     public void AddAmmo(int amount)
     {
         totalReserveAmmo += amount;
-        UpdateAmmoUI(); // อัปเดตตัวเลขทันทีที่เก็บกระสุน
+        UpdateAmmoUI();
         Debug.Log("Added ammo! Total Reserve: " + totalReserveAmmo);
     }
 
-    // ฟังก์ชันอัปเดต UI ข้อความกระสุน
     private void UpdateAmmoUI()
     {
         if (ammoText != null)

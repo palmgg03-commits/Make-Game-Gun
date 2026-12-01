@@ -252,6 +252,14 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         enabled = false;
     }
+
+    public void AddHP(float amount)
+    {
+        currentHealth += amount;
+    }
+
+    public void AddSP(float amount)
+    { currentStamina += amount; }
 }
 
 
