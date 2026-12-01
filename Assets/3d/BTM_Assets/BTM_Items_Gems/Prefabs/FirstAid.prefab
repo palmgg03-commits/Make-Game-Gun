@@ -103,6 +103,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 28f47d80bc95498439cdafc67733ef34, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6316806494561736432}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 28f47d80bc95498439cdafc67733ef34, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6805921848066026719}
   m_SourcePrefab: {fileID: 100100000, guid: 28f47d80bc95498439cdafc67733ef34, type: 3}
 --- !u!4 &8260481576268438494 stripped
 Transform:
@@ -175,3 +178,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectibleItem
   itemValue: 0
   checkboxIndex: 0
+--- !u!114 &-6805921848066026719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8784535603738034532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 610c5f1c82977744cb5a1aaaba2cbf9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoPickup
+  ammoAmount: 15
+  hpAmount: 15
+  spAmount: 20
+  pickupSound: {fileID: 8300000, guid: a60e080d6eb739449a82dbc825a33789, type: 3}
+  targetDoor: {fileID: 0}

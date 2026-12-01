@@ -15,6 +15,7 @@ public class ExitDoor : MonoBehaviour
 
     private bool playerInRange = false;
     private bool isOpened = false;
+    private bool hasKey = false;
 
     void Reset()
     {
@@ -39,6 +40,16 @@ public class ExitDoor : MonoBehaviour
         if (Input.GetKeyDown(interactKey))
         {
             TryOpenDoor();
+        }
+    }
+
+    public void CollectKey()
+    {
+        hasKey = true;
+        Debug.Log("เก็บกุญแจ (Key) แล้ว!");
+        if (playerInRange)
+        {
+            UpdatePromptText();
         }
     }
 
@@ -70,10 +81,10 @@ public class ExitDoor : MonoBehaviour
             doorVisualToDisable.SetActive(false);
         }
 
-        if (LevelObjectiveManager.Instance != null)
-        {
-            LevelObjectiveManager.Instance.CompleteStage();
-        }
+        //if (LevelObjectiveManager.Instance != null)
+        //{
+        //    LevelObjectiveManager.Instance.CompleteStage();
+        //}
     }
 
     private void UpdatePromptText()
@@ -83,7 +94,7 @@ public class ExitDoor : MonoBehaviour
         bool canOpen = LevelObjectiveManager.Instance != null && LevelObjectiveManager.Instance.HasCollectedAllItems;
         promptText.text = canOpen
             ? "Press [E] to Open Door"
-            : "Collect all items first!";
+            : "You Need A Key!";
     }
 
     private void OnTriggerEnter(Collider other)

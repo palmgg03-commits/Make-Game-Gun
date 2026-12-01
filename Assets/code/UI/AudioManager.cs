@@ -1,69 +1,32 @@
-﻿using UnityEngine;
-using UnityEngine.Rendering;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-
 
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    [Serializable]
+    public struct SceneBGM
+    {
+        public string sceneName;
+        public AudioClip bgmClip;
+    }
+
     [Header("Audio Sources")]
     [SerializeField] private AudioSource bgmSource;
     [SerializeField] private AudioSource sfxSource;
 
+    [Header("Scene BGM")]
+    [SerializeField] private List<SceneBGM> sceneBGMs = new List<SceneBGM>();
+
     [Header("Default SFX")]
     [SerializeField] public Slider volumeSlider;
 
-    private void Start()
-    {
-        ApplySavedVolume();
-    }
-    private void OnEnable()
-    {
-       
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private void OnDisable()
-    {
-        
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (volumeSlider == null)
-        {
-            Slider foundSlider = FindAnyObjectByType<Slider>();
-            if (foundSlider != null)
-            {
-                volumeSlider = foundSlider;
-            }
-        }
-
-        if (volumeSlider != null)
-        {
-            float savedVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
-            volumeSlider.value = savedVolume;
-
-            volumeSlider.onValueChanged.RemoveAllListeners();
-            volumeSlider.onValueChanged.AddListener(SetMasterVolume);
-        }
-    }
-
-    private void ApplySavedVolume()
-    {
-        float savedVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
-        AudioListener.volume = savedVolume;
-
-        if (volumeSlider != null)
-        {
-            volumeSlider.value = savedVolume;
-            volumeSlider.onValueChanged.RemoveAllListeners();
-            volumeSlider.onValueChanged.AddListener(SetMasterVolume);
-        }
-    }
+    private Coroutine bgmFadeRoutine;
 
     private void Awake()
     {
@@ -77,18 +40,137 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void Start()
+    {
+        ApplySavedVolume();
+        ApplySavedBGMVolume();
+
+        PlaySceneBGM(SceneManager.GetActiveScene().name);
+    }
+
+    private void OnEnable()
+    {
+        // ลงทะเบียนรับอีเวนต์เมื่อมีการโหลด Scene ใหม่เสร็จ
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        // ยกเลิกการลงทะเบียนเมื่อ Script ถูกทำลาย
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (volumeSlider == null)
+        {
+            Slider foundSlider = FindAnyObjectByType<Slider>();
+
+            if (foundSlider != null)
+            {
+                volumeSlider = foundSlider;
+            }
+        }
+
+        ApplySavedVolume();
+        ApplySavedBGMVolume();
+
+        PlaySceneBGM(scene.name);
+    }
+
+    private void ApplySavedVolume()
+    {
+        float savedVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
+        AudioListener.volume = savedVolume;
+
+        if (volumeSlider != null)
+        {
+            volumeSlider.onValueChanged.RemoveAllListeners();
+            volumeSlider.value = savedVolume;
+            volumeSlider.onValueChanged.AddListener(SetMasterVolume);
+        }
+    }
+
+    private void ApplySavedBGMVolume()
+    {
+        float savedVolume = PlayerPrefs.GetFloat("BGMVolume", 1f);
+
+        if (bgmSource != null)
+        {
+            bgmSource.volume = savedVolume;
+        }
+    }
+
+    public void PlaySceneBGM(string sceneName)
+    {
+        foreach (SceneBGM item in sceneBGMs)
+        {
+            if (item.sceneName == sceneName)
+            {
+                PlayBGM(item.bgmClip);
+                return;
+            }
+        }
+    }
+
     public void PlayBGM(AudioClip clip)
     {
-        if (clip == null) return;
+        if (clip == null || bgmSource == null) return;
         if (bgmSource.clip == clip && bgmSource.isPlaying) return;
 
+        float keepVolume = bgmSource.volume;
         bgmSource.clip = clip;
         bgmSource.loop = true;
+        bgmSource.volume = keepVolume;
         bgmSource.Play();
+    }
+
+    // เรียกใช้เพื่อลดหรือเพิ่มความดังของ BGM (เช่น AudioManager.Instance.SetBGMVolume(0.25f);)
+    public void SetBGMVolume(float targetVolume, float fadeDuration = 0.5f)
+    {
+        float clamped = Mathf.Clamp01(targetVolume);
+
+        PlayerPrefs.SetFloat("BGMVolume", clamped);
+        PlayerPrefs.Save();
+
+        if (bgmSource == null) return;
+
+        if (bgmFadeRoutine != null)
+        {
+            StopCoroutine(bgmFadeRoutine);
+        }
+
+        bgmFadeRoutine = StartCoroutine(
+            FadeBGMVolume(clamped, fadeDuration)
+        );
+    }
+
+    private IEnumerator FadeBGMVolume(float targetVolume, float fadeDuration)
+    {
+        if (fadeDuration <= 0f)
+        {
+            bgmSource.volume = targetVolume;
+            bgmFadeRoutine = null;
+            yield break;
+        }
+
+        float startVolume = bgmSource.volume;
+        float elapsed = 0f;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            bgmSource.volume = Mathf.Lerp(startVolume, targetVolume, elapsed / fadeDuration);
+            yield return null;
+        }
+
+        bgmSource.volume = targetVolume;
+        bgmFadeRoutine = null;
     }
 
     public void PlaySFX(AudioClip clip)
     {
+        if (clip == null || sfxSource == null) return;
         sfxSource.PlayOneShot(clip);
     }
 
@@ -101,5 +183,4 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.SetFloat("MasterVolume", clampedVolume);
         PlayerPrefs.Save();
     }
-
 }

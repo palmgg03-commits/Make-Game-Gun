@@ -7,6 +7,7 @@ TagManager:
   - Heal
   - SP
   - Ammo
+  - Key
   layers:
   - Default
   - TransparentFX

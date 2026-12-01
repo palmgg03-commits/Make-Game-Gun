@@ -117,8 +117,8 @@
 //}
 
 using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class LevelObjectiveManager : MonoBehaviour
@@ -132,8 +132,8 @@ public class LevelObjectiveManager : MonoBehaviour
     public bool HasCollectedAllItems => collectedItems >= requiredItems;
 
     [Header("Stage Clear / Exit")]
-    [SerializeField] private GameObject exitDoorObject; // ประตูทางออก (ไม่จำเป็นต้องซ่อนตั้งแต่ต้น ถ้าอยากให้เดินไปลองกดดูได้)
-    [SerializeField] private GameObject stageClearUI;  // UI หน้าผ่านด่านที่จะแสดงเมื่อเปิดประตูสำเร็จ
+    [SerializeField] private GameObject exitDoorObject;
+    [SerializeField] private GameObject stageClearUI;
     [SerializeField] private bool autoClearWhenComplete = false;
 
     [Header("UI Reference")]
@@ -220,7 +220,7 @@ public class LevelObjectiveManager : MonoBehaviour
 
     private void OnObjectiveCompleted()
     {
-        Debug.Log("เก็บของชิ้นสุดท้ายครบแล้ว! ไปที่ประตูแล้วกด E เพื่อเปิดได้เลย");
+        Debug.Log("เก็บของครบแล้ว! ไปที่ประตูแล้วกด E เพื่อเปิดได้เลย");
 
         if (autoClearWhenComplete)
         {
@@ -230,6 +230,7 @@ public class LevelObjectiveManager : MonoBehaviour
 
     public void CompleteStage()
     {
+        Time.timeScale = 0f;
         Debug.Log("Stage Clear! เปิดประตูและผ่านด่านแล้ว");
 
         if (stageClearUI != null)
