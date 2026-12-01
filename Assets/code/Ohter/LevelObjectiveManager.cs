@@ -1,3 +1,121 @@
+//using System.Collections.Generic;
+//using UnityEngine;
+//using TMPro;
+//using UnityEngine.UI;
+
+//public class LevelObjectiveManager : MonoBehaviour
+//{
+//    public static LevelObjectiveManager Instance;
+
+//    [Header("Objective Settings")]
+//    [SerializeField] private int requiredItems = 5;
+//    private int collectedItems = 0;
+
+//    [Header("Stage Clear / Exit")]
+//    [SerializeField] private GameObject exitZoneOrClearUI;
+//    [SerializeField] private bool autoClearWhenComplete = false;
+
+//    [Header("UI Reference")]
+//    [SerializeField] private TMP_Text objectiveText;
+//    [SerializeField] private List<Toggle> itemCheckboxes = new List<Toggle>();
+
+//    private HashSet<int> checkedIndices = new HashSet<int>();
+
+//    void Awake()
+//    {
+//        if (Instance == null)
+//        {
+//            Instance = this;
+//        }
+//        else
+//        {
+//            Destroy(gameObject);
+//        }
+//    }
+
+//    void Start()
+//    {
+//        if (exitZoneOrClearUI != null)
+//        {
+//            exitZoneOrClearUI.SetActive(false);
+//        }
+
+//        checkedIndices.Clear();
+
+//        foreach (Toggle checkbox in itemCheckboxes)
+//        {
+//            if (checkbox != null)
+//            {
+//                checkbox.isOn = false;
+//            }
+//        }
+
+//        UpdateObjectiveUI();
+//    }
+
+//    public void CollectItem(int targetCheckboxIndex, int amount = 1)
+//    {
+//        collectedItems += amount;
+//        collectedItems = Mathf.Clamp(collectedItems, 0, requiredItems);
+
+//        if (targetCheckboxIndex >= 0 && targetCheckboxIndex < itemCheckboxes.Count)
+//        {
+//            checkedIndices.Add(targetCheckboxIndex);
+//            if (itemCheckboxes[targetCheckboxIndex] != null)
+//            {
+//                itemCheckboxes[targetCheckboxIndex].isOn = true;
+//            }
+//        }
+//        else if (targetCheckboxIndex >= 0)
+//        {
+//            Debug.LogWarning($"Checkbox Index {targetCheckboxIndex} เกินจำนวน Item Checkboxes ที่มีในลิสต์!");
+//        }
+
+//        UpdateObjectiveUI();
+
+//        if (collectedItems >= requiredItems)
+//        {
+//            OnObjectiveCompleted();
+//        }
+//    }
+
+//    private void UpdateObjectiveUI()
+//    {
+//        if (objectiveText != null)
+//        {
+//            objectiveText.text = $"Items: {collectedItems} / {requiredItems}";
+//        }
+
+//        for (int i = 0; i < itemCheckboxes.Count; i++)
+//        {
+//            if (itemCheckboxes[i] != null)
+//            {
+//                itemCheckboxes[i].isOn = checkedIndices.Contains(i);
+//            }
+//        }
+//    }
+
+//    private void OnObjectiveCompleted()
+//    {
+//        Debug.Log("เก็บของครบตามเป้าหมายแล้ว!");
+
+//        if (exitZoneOrClearUI != null)
+//        {
+//            exitZoneOrClearUI.SetActive(true);
+//        }
+
+//        if (autoClearWhenComplete)
+//        {
+//            CompleteStage();
+//        }
+//    }
+
+//    public void CompleteStage()
+//    {
+//        Debug.Log("Stage Clear! ผ่านด่านแล้ว");
+//    }
+//}
+
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
@@ -11,8 +129,11 @@ public class LevelObjectiveManager : MonoBehaviour
     [SerializeField] private int requiredItems = 5;
     private int collectedItems = 0;
 
+    public bool HasCollectedAllItems => collectedItems >= requiredItems;
+
     [Header("Stage Clear / Exit")]
-    [SerializeField] private GameObject exitZoneOrClearUI;
+    [SerializeField] private GameObject exitDoorObject; // ประตูทางออก (ไม่จำเป็นต้องซ่อนตั้งแต่ต้น ถ้าอยากให้เดินไปลองกดดูได้)
+    [SerializeField] private GameObject stageClearUI;  // UI หน้าผ่านด่านที่จะแสดงเมื่อเปิดประตูสำเร็จ
     [SerializeField] private bool autoClearWhenComplete = false;
 
     [Header("UI Reference")]
@@ -35,9 +156,9 @@ public class LevelObjectiveManager : MonoBehaviour
 
     void Start()
     {
-        if (exitZoneOrClearUI != null)
+        if (stageClearUI != null)
         {
-            exitZoneOrClearUI.SetActive(false);
+            stageClearUI.SetActive(false);
         }
 
         checkedIndices.Clear();
@@ -55,6 +176,8 @@ public class LevelObjectiveManager : MonoBehaviour
 
     public void CollectItem(int targetCheckboxIndex, int amount = 1)
     {
+        if (HasCollectedAllItems) return;
+
         collectedItems += amount;
         collectedItems = Mathf.Clamp(collectedItems, 0, requiredItems);
 
@@ -73,7 +196,7 @@ public class LevelObjectiveManager : MonoBehaviour
 
         UpdateObjectiveUI();
 
-        if (collectedItems >= requiredItems)
+        if (HasCollectedAllItems)
         {
             OnObjectiveCompleted();
         }
@@ -97,12 +220,7 @@ public class LevelObjectiveManager : MonoBehaviour
 
     private void OnObjectiveCompleted()
     {
-        Debug.Log("เก็บของครบตามเป้าหมายแล้ว!");
-
-        if (exitZoneOrClearUI != null)
-        {
-            exitZoneOrClearUI.SetActive(true);
-        }
+        Debug.Log("เก็บของชิ้นสุดท้ายครบแล้ว! ไปที่ประตูแล้วกด E เพื่อเปิดได้เลย");
 
         if (autoClearWhenComplete)
         {
@@ -112,6 +230,11 @@ public class LevelObjectiveManager : MonoBehaviour
 
     public void CompleteStage()
     {
-        Debug.Log("Stage Clear! ผ่านด่านแล้ว");
+        Debug.Log("Stage Clear! เปิดประตูและผ่านด่านแล้ว");
+
+        if (stageClearUI != null)
+        {
+            stageClearUI.SetActive(true);
+        }
     }
 }
