@@ -16,12 +16,13 @@ public class PauseGame : MainMenu
     public void Pause()
     {
         isPaused = true;
-        Time.timeScale = 0f; // Freezes time
+         // Freezes time
 
         if (pausePanel != null)
         {
             pausePanel.SetActive(true);
         }
+        Time.timeScale = 0f;
     }
 
     public void ResumeGame()

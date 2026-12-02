@@ -15,7 +15,7 @@ MonoBehaviour:
   <EmName>k__BackingField: Boss Em
   <DetectRadius>k__BackingField: 5
   <StoppingDistance>k__BackingField: 1
-  <WanderRadius>k__BackingField: 10
+  <WanderRadius>k__BackingField: 1
   <WanderSpeed>k__BackingField: 3
   <ChaseSpeed>k__BackingField: 2
   <WaitTime>k__BackingField: 2

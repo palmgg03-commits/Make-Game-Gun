@@ -192,3 +192,5 @@ MonoBehaviour:
   ammoAmount: 15
   hpAmount: 15
   spAmount: 20
+  pickupSound: {fileID: 8300000, guid: a60e080d6eb739449a82dbc825a33789, type: 3}
+  targetDoor: {fileID: 0}

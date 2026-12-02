@@ -27,6 +27,7 @@ public class AudioManager : MonoBehaviour
     [SerializeField] public Slider volumeSlider;
 
     private Coroutine bgmFadeRoutine;
+    private const string VolumeKey = "MasterVolume";
 
     private void Awake()
     {
@@ -38,6 +39,9 @@ public class AudioManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        float savedVolume = PlayerPrefs.GetFloat(VolumeKey, 1f);
+        ApplyVolume(savedVolume);
     }
 
     private void Start()
@@ -58,24 +62,67 @@ public class AudioManager : MonoBehaviour
     {
         // ยกเลิกการลงทะเบียนเมื่อ Script ถูกทำลาย
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnbindSlider();
     }
 
+    //private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    //{
+    //    GameObject sliderObj = GameObject.FindWithTag("VolumeSlider");
+    //    Slider foundSlider = sliderObj != null ? sliderObj.GetComponent<Slider>() : null;
+
+    //    BindSlider(foundSlider != null ? foundSlider : volumeSlider);
+
+    //    //ApplySavedVolume();
+    //    //ApplySavedBGMVolume();
+
+    //    //PlaySceneBGM(scene.name);
+    //}
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (volumeSlider == null)
+        UnbindSlider();
+
+        GameObject sliderObj = GameObject.FindWithTag("VolumeSlider");
+        Slider foundSlider = sliderObj != null ? sliderObj.GetComponent<Slider>() : null;
+
+        if (foundSlider != null)
         {
-            Slider foundSlider = FindAnyObjectByType<Slider>();
-
-            if (foundSlider != null)
-            {
-                volumeSlider = foundSlider;
-            }
+            BindSlider(foundSlider);
         }
+        else
+        {
+            volumeSlider = null;
+        }
+    }
+    private void BindSlider(Slider targetSlider)
+    {
+        volumeSlider = targetSlider;
+        if (volumeSlider == null) return;
 
-        ApplySavedVolume();
-        ApplySavedBGMVolume();
+        float savedVolume = PlayerPrefs.GetFloat(VolumeKey, 1f);
+        AudioListener.volume = savedVolume;
 
-        PlaySceneBGM(scene.name);
+        volumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+        volumeSlider.SetValueWithoutNotify(savedVolume);
+        volumeSlider.onValueChanged.AddListener(SetMasterVolume);
+    }
+
+    private void UnbindSlider()
+    {
+        if (volumeSlider != null)
+        {
+            volumeSlider.onValueChanged.RemoveListener(SetVolume);
+        }
+    }
+
+    public void SetVolume(float value)
+    {
+        ApplyVolume(value);
+        PlayerPrefs.SetFloat(VolumeKey, value);
+    }
+
+    private void ApplyVolume(float value)
+    {
+        AudioListener.volume = value;
     }
 
     private void ApplySavedVolume()

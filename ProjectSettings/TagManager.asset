@@ -4,10 +4,11 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - Heal
   - SP
   - Ammo
   - Key
+  - Heal
+  - VolumeSlider
   layers:
   - Default
   - TransparentFX

@@ -256,6 +256,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void AddHP(float amount)
     {
         currentHealth += amount;
+        Debug.Log($"player hear {amount} current hp {currentHealth}");
     }
 
     public void AddSP(float amount)

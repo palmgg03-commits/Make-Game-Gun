@@ -4,7 +4,7 @@ public class AmmoPickup : MonoBehaviour
 {
     [Header("Ammo Settings")]
     [SerializeField] private int ammoAmount = 15; 
-    [SerializeField] private int hpAmount = 15; 
+    [SerializeField] private int hpAmount = 20; 
     [SerializeField] private int spAmount = 20;
     [SerializeField] private AudioClip pickupSound;
     [SerializeField] private ExitDoor targetDoor;
@@ -48,10 +48,6 @@ public class AmmoPickup : MonoBehaviour
             {
                 door.CollectKey();
                 pickedUp = true;
-            }
-            else
-            {
-                Debug.LogWarning("No ExitDoor found in scene for Key pickup!");
             }
         }
 

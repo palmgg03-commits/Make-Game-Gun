@@ -6,11 +6,11 @@ public class ExitDoor : MonoBehaviour
 {
     [Header("Door Settings")]
     [SerializeField] private KeyCode interactKey = KeyCode.E;
-    [SerializeField] private Animator doorAnimator; // ถ้ามีอนิเมชันเปิดประตูให้ลากมาใส่ (Trigger ชื่อ "Open")
-    [SerializeField] private GameObject doorVisualToDisable; // หรือถ้าใช้แค่ปิดบานประตู/กำแพงกั้น ให้ลากมาใส่
+    [SerializeField] private Animator doorAnimator; // Trigger ชื่อ "Open"
+    [SerializeField] private GameObject doorVisualToDisable;
 
     [Header("Prompt UI (Optional)")]
-    [SerializeField] private GameObject promptUI; // กล่องข้อความแจ้งเตือนหน้าประตู
+    [SerializeField] private GameObject promptUI;
     [SerializeField] private TMP_Text promptText;
 
     private bool playerInRange = false;
@@ -55,11 +55,9 @@ public class ExitDoor : MonoBehaviour
 
     private void TryOpenDoor()
     {
-        bool canOpen = LevelObjectiveManager.Instance != null && LevelObjectiveManager.Instance.HasCollectedAllItems;
-
-        if (!canOpen)
+        if (!hasKey)
         {
-            Debug.Log("ยังเก็บของไม่ครบ (ต้องเก็บของชิ้นสุดท้ายก่อน) เปิดประตูไม่ได้!");
+            Debug.Log("ยังไม่มีกุญแจ เปิดประตูไม่ได้!");
             return;
         }
 
@@ -91,8 +89,7 @@ public class ExitDoor : MonoBehaviour
     {
         if (promptText == null) return;
 
-        bool canOpen = LevelObjectiveManager.Instance != null && LevelObjectiveManager.Instance.HasCollectedAllItems;
-        promptText.text = canOpen
+        promptText.text = hasKey
             ? "Press [E] to Open Door"
             : "You Need A Key!";
     }
