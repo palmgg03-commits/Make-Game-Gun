@@ -129,9 +129,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 610c5f1c82977744cb5a1aaaba2cbf9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ammoAmount: 10
+  ammoAmount: 5
   hpAmount: 15
   spAmount: 20
+  pickupSound: {fileID: 8300000, guid: a60e080d6eb739449a82dbc825a33789, type: 3}
+  targetDoor: {fileID: 0}
 --- !u!114 &267539160145085093
 MonoBehaviour:
   m_ObjectHideFlags: 0

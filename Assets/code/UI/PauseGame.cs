@@ -6,6 +6,13 @@ public class PauseGame : MainMenu
     [Header("UI Panels (Pop-ups)")]
     [SerializeField] private GameObject pausePanel;
     public bool isPaused = false;
+
+    public void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        { Pause(); }
+    }
+
     public void Pause()
     {
         isPaused = true;
